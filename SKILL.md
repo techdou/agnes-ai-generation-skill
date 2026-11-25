@@ -12,7 +12,7 @@ Use this skill to call Agnes text, image, and video generation APIs through `htt
 
 1. Read `references/api.md` when endpoint details, parameters, or response fields are needed.
 2. Use `scripts/agnes_api.py` for real API calls instead of rewriting curl by hand.
-3. Require an API key in `AGNES_API_KEY`, `AGNES_API_TOKEN`, or `APIHUB_AGNES_API_KEY`. Never print the key.
+3. **Credentials**: stored in `~/.agents/skills/agnes-ai-generation-skill/.env` (`AGNES_API_KEY`; also accepts `AGNES_API_TOKEN` or `APIHUB_AGNES_API_KEY`). Scripts auto-load `.env` at runtime—no manual shell `export` needed. Never print the key.
 4. Run `python scripts/agnes_api.py check` to verify local model rules against the official `/v1/models` endpoint.
 5. For light live verification, run `smoke-test`; it avoids video creation by default. Add `--include-image-edit` for image-to-image, and add `--video-case <case>` explicitly for video modes. Treat the skill as fully tested only when basic text, text streaming, text tool calling, text-to-image, image-to-image, text-to-video, image-to-video, multi-image video, keyframe video, and video retrieval return successful responses.
 
