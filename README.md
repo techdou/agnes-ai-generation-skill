@@ -6,7 +6,7 @@
 
 官网与 API 平台：[https://platform.agnes-ai.com/](https://platform.agnes-ai.com/)
 
-当前版本：v1.3.0（2026-10-21 模型目录同步）
+当前版本：v1.3.0（模型目录快照：2026-11-26）
 
 ## 功能
 
@@ -31,14 +31,15 @@
 | 类型 | 模型 | 计费 | 说明 |
 | --- | --- | --- | --- |
 | 文本 | `agnes-3.0-flash` | 免费（促销） | 默认文本模型 |
-| 文本 | `agnes-2.5-flash` | 免费（促销） | 会输出 `reasoning_content`，注意 `max_tokens` 余量 |
-| 文本 | `agnes-2.5-pro-alpha` / `-beta` | 付费 | 需要 Token Plan |
+| 文本 | `agnes-2.5-flash` | 免费（促销） | 2026-11-30 退役，迁移到 `agnes-3.0-flash` |
+| 文本 | `agnes-2.5-pro` / `agnes-2.5-pro-beta` / `agnes-2.5-pro-theta` / `agnes-3.0-pro` | 付费 | 以官方价格与账号权限为准 |
+| 决策 | `agnes-sys1-1.0` | 输入计费，结构化输出免费 | 独立 `/v1/systemone` 端点，本 CLI 不调用 |
 | 图片 | `agnes-image-2.5-flash` | 免费（促销） | 默认图片模型，官方称优于 2.1-flash |
 | 图片 | `agnes-image-2.0-flash` / `2.1-flash` | 免费（促销） | 可互换 |
 | 视频 | `agnes-video-2.5-flash` | 限时免费 | 默认视频模型，仅 720P，队列可能拥塞 |
 | 视频 | `agnes-video-2.5` | 按秒计费 | 720P $0.025/s、1080P/1K $0.040/s、2K $0.055/s |
 
-> "免费"= 当前促销价 $0，促销随时可能结束。已下线模型（2026-10-21 从 `/v1/models` 移除）：`agnes-2.0-flash`、`agnes-2.5-pro`、`agnes-video-v2.0`。
+> “免费”指当前促销价 $0，促销可能结束。`/v1/models` 只反映当前 API Key 可见的模型；例如 `agnes-2.5-pro-alpha` 仍可能列出，但官方已弃用托管 API。
 
 ## 快速开始
 
@@ -73,7 +74,7 @@ Windows 用户级持久配置：
 [Environment]::SetEnvironmentVariable("AGNES_API_KEY", "YOUR_API_KEY", "User")
 ```
 
-也可以在 skill 目录下放一个 `.env` 文件（已被 `.gitignore` 排除），脚本会自动加载；shell 环境变量优先级更高。
+也可以在 skill 目录下放一个 `.env` 文件（已被 `.gitignore` 排除），`agnes_api.py` 使用 `python-dotenv` 自动加载，不覆盖 shell 环境变量。未安装加载器时请使用 shell 环境变量。
 
 脚本会识别以下变量名（按优先级）：
 

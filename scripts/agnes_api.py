@@ -12,6 +12,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import warnings
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -19,22 +21,27 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_official_docs as _cod  # noqa: E402
 
-# ── .env fallback: load skill-local .env so the key survives PC switches ──
-# shell-exported vars still win (override=False); dotenv missing → silent skip.
-try:
-    from dotenv import load_dotenv as _load_dotenv
-    _skill_root = Path(__file__).resolve().parent.parent
-    _env_path = _skill_root / ".env"
-    if _env_path.is_file():
-        _load_dotenv(_env_path, override=False)
-except ImportError:
-    pass
+@lru_cache(maxsize=1)
+def _load_skill_env() -> None:
+    """Load skill-local settings only when a command may need credentials."""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        warnings.warn(
+            "Skill-local .env was not loaded: python-dotenv is not installed. "
+            "Install it or set AGNES_API_KEY in the shell.",
+            RuntimeWarning,
+        )
+        return
+    load_dotenv(env_path, override=False)
 
 
 BASE_URL = "https://apihub.agnes-ai.com"
-# 2026-10-21 sync: video moved to the 2.5 series — agnes-video-v2.0, agnes-2.0-flash
-# and agnes-2.5-pro were removed from /v1/models. Video 2.5 uses its own parameter
-# schema (mode/seconds/size; num_frames/width/height/fps forbidden). Default video
+# Video 2.5 uses its own parameter schema (mode/seconds/size;
+# num_frames/width/height/fps forbidden). Default video
 # model is the limited-time-free 2.5-flash; paid 2.5 bills per output second.
 TEXT_MODEL = "agnes-3.0-flash"
 IMAGE_MODEL = "agnes-image-2.5-flash"
@@ -50,6 +57,7 @@ def _check_docs_if_requested(args: argparse.Namespace) -> None:
     """Non-blocking advisory check. Called when a command includes --check-docs."""
     if not getattr(args, "check_docs", False):
         return
+    _load_skill_env()
     issues = _cod.run_api_check(force_refresh=getattr(args, "force_refresh_docs", False))
     critical = [i for i in issues if i["severity"] == _cod.CRITICAL]
     if critical:
@@ -62,6 +70,7 @@ def _check_docs_if_requested(args: argparse.Namespace) -> None:
 
 
 def get_api_key() -> str:
+    _load_skill_env()
     for name in ("AGNES_API_KEY", "AGNES_API_TOKEN", "APIHUB_AGNES_API_KEY"):
         value = os.environ.get(name)
         if value:
@@ -332,6 +341,7 @@ def validate_video_args(
 
 def cmd_check(args: argparse.Namespace) -> None:
     """Run the official-doc sync check."""
+    _load_skill_env()
     issues = _cod.run_api_check(force_refresh=args.force_refresh)
     if args.format == "json":
         print(

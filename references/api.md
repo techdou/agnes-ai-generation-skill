@@ -8,22 +8,21 @@ Content type: `application/json`
 
 Official doc index (llms.txt, all pages as markdown): `https://wiki.agnes-ai.com/llms.txt` — pricing at `https://wiki.agnes-ai.com/en/docs/pricing.md`, Chinese index at `https://wiki.agnes-ai.com/_llms/zh-hans.md`.
 
-## Model Catalog (snapshot 2026-10-21)
+## Model Catalog (snapshot 2026-11-26)
 
-Verified against `GET /v1/models` and the official pricing page. "Free" = current promotional price $0; promotions can end without notice.
+`GET /v1/models` confirms which IDs the checked API key can see. Official lifecycle and pricing come from the public docs; catalog presence does not prove generation access. "Free" = current promotional price $0; promotions can end without notice.
 
 | Family | Model | Billing |
 | --- | --- | --- |
-| Text | `agnes-2.5-flash` | free (promo) |
-| Text | `agnes-2.5-pro-alpha` / `-beta` | paid ($0.10–$0.45/M input) |
+| Text | `agnes-2.5-flash` | free (promo); retires 2026-11-30, migrate to `agnes-3.0-flash` |
+| Text | `agnes-2.5-pro`, `agnes-2.5-pro-beta`, `agnes-2.5-pro-theta`, `agnes-3.0-pro` | paid |
 | Text | `agnes-3.0-flash` | free (promo) |
+| Decision | `agnes-sys1-1.0` | paid input, free structured output; uses `/v1/systemone` (not implemented by this CLI) |
 | Image | `agnes-image-2.0-flash` / `2.1-flash` / `2.5-flash` | free (promo, all resolutions + reference images) |
 | Video | `agnes-video-2.5` | paid, per output second (720P $0.025/s, 1080P/1K $0.040/s, 2K $0.055/s) |
 | Video | `agnes-video-2.5-flash` | free (limited-time promo), 720P only; queue often congested |
 
-Removed from `/v1/models` on 2026-10-21: `agnes-2.0-flash`, `agnes-2.5-pro`, `agnes-video-v2.0` (historical Deprecated doc pages remain). `agnes-3.0-pro` (paid) flickered into `/v1/models` and out the same day; pricing marks it "Coming soon" — re-add when it lands.
-
-Deprecated earlier: `agnes-1.5-flash`.
+The hosted `agnes-2.5-pro-alpha` API is officially deprecated even though this key still lists it. Migrate Alpha integrations to `agnes-2.5-pro`.
 
 Default picks in this skill: text `agnes-3.0-flash`, image `agnes-image-2.5-flash`, video `agnes-video-2.5-flash`.
 
@@ -31,7 +30,7 @@ Default picks in this skill: text `agnes-3.0-flash`, image `agnes-image-2.5-flas
 
 Endpoint: `POST /v1/chat/completions`
 
-Model: primary `agnes-3.0-flash`; `agnes-2.5-flash` also free. Avoid the paid `2.5-pro*` unless the user has a Token Plan.
+Model: default to `agnes-3.0-flash`. The free `agnes-2.5-flash` retires on 2026-11-30. Only choose a paid Pro model with explicit user approval.
 
 Required:
 

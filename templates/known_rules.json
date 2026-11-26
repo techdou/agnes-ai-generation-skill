@@ -1,13 +1,17 @@
 {
-  "_doc": "Local snapshot of Agnes AI official model availability. Used by check_official_docs.py as the diff baseline. The /v1/models endpoint is authoritative; per-model doc pages under doc_base_* are a secondary signal (slug = model_id without dots, .md suffix). The full doc index is at llms_txt. Update this when official docs change.",
+  "_doc": "Diff baseline from GET /v1/models for the account used during the sync. Other accounts may see different IDs; catalog presence does not prove generation access. Official lifecycle status comes from the public docs, not the account catalog.",
   "models": [
     "agnes-2.5-flash",
+    "agnes-2.5-pro",
     "agnes-2.5-pro-alpha",
     "agnes-2.5-pro-beta",
+    "agnes-2.5-pro-theta",
     "agnes-3.0-flash",
+    "agnes-3.0-pro",
     "agnes-image-2.0-flash",
     "agnes-image-2.1-flash",
     "agnes-image-2.5-flash",
+    "agnes-sys1-1.0",
     "agnes-video-2.5",
     "agnes-video-2.5-flash"
   ],
@@ -16,8 +20,16 @@
     "image": "agnes-image-2.5-flash",
     "video": "agnes-video-2.5-flash"
   },
+  "official_status": {
+    "agnes-2.5-flash": {"status": "retirement_announced", "retirement_date": "2026-11-30", "replacement": "agnes-3.0-flash"},
+    "agnes-2.5-pro": {"status": "released", "notes": "Commercial stable version of Agnes 2.5 Pro Beta."},
+    "agnes-2.5-pro-alpha": {"status": "deprecated", "replacement": "agnes-2.5-pro", "notes": "Hosted API deprecated; still listed in this account snapshot."},
+    "agnes-2.5-pro-theta": {"status": "released"},
+    "agnes-3.0-pro": {"status": "released"},
+    "agnes-sys1-1.0": {"status": "generally_available", "endpoint": "/v1/systemone"}
+  },
   "free_tier": {
-    "_doc": "Verified 2026-10-21 against official pricing page. 'limited' means promotional free period, may end without notice.",
+    "_doc": "See official pricing below; 'limited' means a promotional free period that may end without notice.",
     "free": [
       "agnes-2.5-flash",
       "agnes-3.0-flash",
@@ -27,12 +39,14 @@
     ],
     "free_limited_time": ["agnes-video-2.5-flash"],
     "paid": [
-      "agnes-2.5-pro-alpha",
+      "agnes-2.5-pro",
       "agnes-2.5-pro-beta",
+      "agnes-2.5-pro-theta",
       "agnes-3.0-pro",
+      "agnes-sys1-1.0",
       "agnes-video-2.5"
     ],
-    "notes": "2026-10-21 removals from /v1/models: agnes-2.0-flash, agnes-2.5-pro (pricing page still lists it; alpha/beta appear to be the replacements), agnes-video-v2.0. agnes-3.0-pro (paid) flickered in /v1/models on 2026-10-21 then disappeared the same day; pricing page marks it 'Coming soon' — expect it back, add it to models when it lands. agnes-video-2.5 bills per output second (720P $0.025/s, 1080P/1K $0.040/s, 2K $0.055/s). Video 2.5/2.5-flash schema: mode required (text/keyframe/reference); seconds '4'-'12' string; size 720P/1080P/1K/2K (flash 720P only); aspect_ratio; first_frame/last_frame (keyframe); images (reference, flash <=5 paid <=8); width/height/fps/num_frames forbidden."
+    "notes": "Agnes Sys1 1.0 bills for input tokens; structured decision output is free. agnes-video-2.5 bills per output second (720P $0.025/s, 1080P/1K $0.040/s, 2K $0.055/s). Video 2.5/2.5-flash schema: mode required (text/keyframe/reference); seconds '4'-'12' string; size 720P/1080P/1K/2K (flash 720P only); aspect_ratio; first_frame/last_frame (keyframe); images (reference, flash <=5 paid <=8); width/height/fps/num_frames forbidden."
   },
   "source_urls": {
     "models_api": "https://apihub.agnes-ai.com/v1/models",
@@ -41,6 +55,6 @@
     "doc_base_zh": "https://wiki.agnes-ai.com/zh-Hans/docs",
     "pricing": "https://wiki.agnes-ai.com/en/docs/pricing.md"
   },
-  "_slug_rule": "Per-model doc URL = doc_base_<lang> + '/' + model_id.replace('.', '') + '.md'. e.g. agnes-image-2.5-flash -> https://wiki.agnes-ai.com/en/docs/agnes-image-25-flash.md. Removed models keep historical slug pages (e.g. agnes-20-flash.md is an official Deprecated page, verified 2026-09-21); the model list above is the /v1/models source of truth.",
-  "snapshot_date": "2026-10-21"
+  "_slug_rule": "Per-model doc URL = doc_base_<lang> + '/' + model_id.replace('.', '') + '.md'. e.g. agnes-image-2.5-flash -> https://wiki.agnes-ai.com/en/docs/agnes-image-25-flash.md. Removed models keep historical slug pages (e.g. agnes-20-flash.md is an official Deprecated page, verified 2026-09-21); use official_status and public docs for lifecycle, and /v1/models for visibility to a given API key.",
+  "snapshot_date": "2026-11-26"
 }

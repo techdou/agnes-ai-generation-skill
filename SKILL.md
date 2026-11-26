@@ -12,7 +12,7 @@ Use this skill to call Agnes text, image, and video generation APIs through `htt
 
 1. Read `references/api.md` when endpoint details, parameters, or response fields are needed.
 2. Use `scripts/agnes_api.py` for real API calls instead of rewriting curl by hand.
-3. **Credentials**: stored in `~/.agents/skills/agnes-ai-generation-skill/.env` (`AGNES_API_KEY`; also accepts `AGNES_API_TOKEN` or `APIHUB_AGNES_API_KEY`). Scripts auto-load `.env` at runtime—no manual shell `export` needed. Never print the key.
+3. **Credentials**: store `AGNES_API_KEY` (or `AGNES_API_TOKEN` / `APIHUB_AGNES_API_KEY`) in `~/.agents/skills/agnes-ai-generation-skill/.env`. `agnes_api.py` loads it with `python-dotenv` without overriding matching shell variables. Without `python-dotenv`, set the key in the shell; the standalone doc checker reads shell credentials only. Never print the key.
 4. Run `python scripts/agnes_api.py check` to verify local model rules against the official `/v1/models` endpoint.
 5. For light live verification, run `smoke-test`; it avoids video creation by default. Add `--include-image-edit` for image-to-image, and add `--video-case <case>` explicitly for video modes. Treat the skill as fully tested only when basic text, text streaming, text tool calling, text-to-image, image-to-image, text-to-video, image-to-video, multi-image video, keyframe video, and video retrieval return successful responses.
 
@@ -114,7 +114,9 @@ python scripts/agnes_api.py smoke-test --video-case text-to-video
 
 ## Workflow
 
-- Prefer `agnes-3.0-flash` for text chat/completions (free). `agnes-2.5-flash` is also free and returns `reasoning_content` that burns `max_tokens` first — keep `max_tokens` generous (≥100 short / ≥800 translation) or `content` may come back empty. The `2.5-pro*` tier is paid and needs a Token Plan. `agnes-2.0-flash` and `agnes-2.5-pro` were removed from `/v1/models` on 2026-10-21.
+- Default to `agnes-3.0-flash` for text chat/completions (free). [Agnes 2.5 Flash](https://wiki.agnes-ai.com/en/docs/agnes-25-flash.md) (`agnes-2.5-flash`) retires on **2026-11-30**; migrate to `agnes-3.0-flash` before then rather than using 2.5 Flash as a fallback.
+- Official text releases include `agnes-3.0-pro` (released, not coming soon), `agnes-2.5-pro` (commercial stable version of 2.5 Pro Beta), and `agnes-2.5-pro-theta`. These models are paid. The hosted `agnes-2.5-pro-alpha` is officially deprecated even though the checked account still lists it; migrate Alpha integrations to `agnes-2.5-pro`.
+- `agnes-sys1-1.0` is officially generally available and uses the dedicated `POST /v1/systemone` decision endpoint, not chat/completions. It is listed for the checked account but is not a generation path in this CLI.
 - Do not use Agnes Responses API multi-turn function calling for autonomous tool workflows. Live testing showed the provider can return `function_call` with overall `status=completed`, and submitting `function_call_output` with `previous_response_id` may fail. Use this skill's chat completions path for text generation and treat tool-calling as best-effort request-shape compatibility only.
 - Prefer `agnes-image-2.5-flash` for text-to-image, image-to-image, and high-information-density image generation (free; officially exceeds 2.1-flash). `2.0-flash` / `2.1-flash` remain free equivalents. High-density generation is prompt-driven; include subject hierarchy, environment, secondary details, lighting, composition, and quality requirements.
 - Prefer `agnes-video-2.5-flash` (limited-time free, 720P only) for text-to-video, reference-image video, and keyframe animation; it is the default `video` model. `agnes-video-2.5` is the paid sibling and bills per output second (720P $0.025/s, 1080P/1K $0.040/s, 2K $0.055/s) — never pick it by default. The flash queue can saturate (`video_queue_full`); retry later and treat as best-effort.
@@ -130,17 +132,17 @@ python scripts/agnes_api.py smoke-test --video-case text-to-video
 
 This skill checks itself against the official Agnes API state. The check uses two layers:
 
-- **API layer**: `GET /v1/models` on `https://apihub.agnes-ai.com` verifies that the models used by this skill are still available. Catches deprecated or renamed models (CRITICAL).
+- **API layer**: `GET /v1/models` on `https://apihub.agnes-ai.com` checks which model IDs are listed for the configured key. A baseline model missing from this account's list is flagged CRITICAL for investigation, not as proof of global retirement. A listed ID does not prove generation access.
 - **Doc layer**: fetches the per-model markdown doc pages under `https://wiki.agnes-ai.com/en/docs` and `https://wiki.agnes-ai.com/zh-Hans/docs` (slug = model ID without dots, `.md` suffix) as a secondary signal. If a doc page 404s or stops mentioning its model ID, the skill reports WARNING/INFO issues. Removed models keep historical slug pages (e.g. `agnes-20-flash.md` is an official Deprecated historical page).
 
-The official docs expose a full `llms.txt` index at `https://wiki.agnes-ai.com/llms.txt` (all pages as markdown, pricing at `/en/docs/pricing.md`) — consult it first when investigating upstream changes. `/v1/models` remains the authoritative model source. A local snapshot is kept in `templates/known_rules.json` and can be updated when the official model list changes. Note that `/v1/models` itself can flicker (`agnes-3.0-pro` appeared and vanished on 2026-10-21) — confirm a removal with a second pull before rewriting the snapshot.
+Use the public [`llms.txt` index](https://wiki.agnes-ai.com/llms.txt) and [pricing page](https://wiki.agnes-ai.com/en/docs/pricing.md) to verify official release and retirement status. `templates/known_rules.json` keeps the checked account's model-list snapshot separate from official status. Check your own key's catalog before relying on a model, and confirm any disappearance against the docs before changing the baseline.
 
-The check is non-blocking by default. `agnes_api.py check` exits with a non-zero code only when CRITICAL issues are found (or with `--fail-on warning`). `--check-docs` on any generation command runs the check in advisory mode and prints warnings to stderr without stopping execution.
+`agnes_api.py check` and `check_official_docs.py` exit non-zero on WARNING or CRITICAL by default; `--fail-on critical` makes warnings non-blocking. `--check-docs` on a generation command remains advisory.
 
 ## Current Validation Notes
 
 - Confirmed locally: skill metadata validation and Python syntax.
-- Confirmed by live API (2026-10-21 sync pass): `/v1/models` catalog (9 models) matched the local snapshot exactly, official pricing page free/paid matrix re-verified, and the `check` command returned zero issues including the per-model doc-page layer.
+- Confirmed by read-only API (2026-11-26): `/v1/models` returned all 13 IDs in the snapshot for the checked account, including `agnes-3.0-pro`, `agnes-2.5-pro`, `agnes-2.5-pro-theta`, and `agnes-sys1-1.0`. No generation access was tested during this sync.
 - Confirmed by live API (2026-09-21 pass, still relevant): basic text on `agnes-3.0-flash` / `agnes-2.5-flash`, text-to-image on `agnes-image-2.1-flash` / `agnes-image-2.5-flash`, and 2.5-series parameter validation (schema errors reproduce as documented).
 - Confirmed by live API (earlier passes): streaming text, tool-calling request shape, image-to-image, high-information-density text-to-image, Chinese prompt translation for image/video, completed text-to-video and image-to-video URL retrieval on v2.0.
 - Caveat: Agnes may accept tool-calling request parameters without consistently returning `tool_calls`; use `smoke-test --strict-tools` when strict tool-call validation is required.

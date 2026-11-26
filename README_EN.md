@@ -6,7 +6,7 @@ Agnes AI Generation Skill is a standard Agent Skills package for calling Agnes A
 
 Official platform: [https://platform.agnes-ai.com/](https://platform.agnes-ai.com/)
 
-Current version: v1.3.0 (2026-10-21 model catalog sync)
+Current version: v1.3.0 (model catalog snapshot: 2026-11-26)
 
 ## Features
 
@@ -32,14 +32,15 @@ Current version: v1.3.0 (2026-10-21 model catalog sync)
 | Type | Model | Billing | Notes |
 | --- | --- | --- | --- |
 | Text | `agnes-3.0-flash` | free (promo) | default text model |
-| Text | `agnes-2.5-flash` | free (promo) | returns `reasoning_content`; watch `max_tokens` headroom |
-| Text | `agnes-2.5-pro-alpha` / `-beta` | paid | requires a Token Plan |
+| Text | `agnes-2.5-flash` | free (promo) | retires 2026-11-30; migrate to `agnes-3.0-flash` |
+| Text | `agnes-2.5-pro` / `agnes-2.5-pro-beta` / `agnes-2.5-pro-theta` / `agnes-3.0-pro` | paid | see official prices and account access |
+| Decision | `agnes-sys1-1.0` | paid input, free structured output | dedicated `/v1/systemone` endpoint, not used by this CLI |
 | Image | `agnes-image-2.5-flash` | free (promo) | default image model |
 | Image | `agnes-image-2.0-flash` / `2.1-flash` | free (promo) | interchangeable |
 | Video | `agnes-video-2.5-flash` | limited-time free | default video model, 720P only, queue may saturate |
 | Video | `agnes-video-2.5` | per output second | 720P $0.025/s, 1080P/1K $0.040/s, 2K $0.055/s |
 
-> "Free" means the current promotional price is $0; promotions can end without notice. Removed from `/v1/models` on 2026-10-21: `agnes-2.0-flash`, `agnes-2.5-pro`, `agnes-video-v2.0`.
+> "Free" means the current promotional price is $0; promotions may end. `/v1/models` reflects IDs visible to the current API key. For example, `agnes-2.5-pro-alpha` may still be listed even though its hosted API is officially deprecated.
 
 ## Quick Start
 
@@ -74,7 +75,7 @@ Persistent (Windows user level):
 [Environment]::SetEnvironmentVariable("AGNES_API_KEY", "YOUR_API_KEY", "User")
 ```
 
-Alternatively, place a `.env` file in the skill directory (already excluded by `.gitignore`); the script loads it automatically, with shell environment variables taking precedence.
+Alternatively, put a `.env` file in the skill directory (excluded by `.gitignore`). `agnes_api.py` loads it with `python-dotenv` without overriding shell variables. Use shell variables if the loader is not installed.
 
 The script recognizes these variable names (by priority):
 

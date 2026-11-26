@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check Agnes AI local rules against the official /v1/models endpoint.
 
-The authoritative source is the OpenAI-compatible /v1/models endpoint. The
+Use the OpenAI-compatible /v1/models endpoint to check model IDs visible to
+this API key; use the public docs for official lifecycle status. The
 official docs live on the Mintlify wiki (wiki.agnes-ai.com) with a public
 llms.txt index; per-model doc pages (slug = model_id without dots, plus a
 .md suffix) under the en/ and zh-Hans/ doc bases are used as a secondary
@@ -120,13 +121,13 @@ def check_models(known_rules: Dict[str, Any], api_key: str, base_url: str) -> Tu
         issues.append({
             "severity": CRITICAL,
             "section": "models",
-            "message": f"Model '{model_id}' is in local rules but NOT in /v1/models. It may have been deprecated or renamed.",
+            "message": f"Model '{model_id}' is in local rules but not listed for this API key in /v1/models. Check account access and official lifecycle status.",
         })
     for model_id in sorted(remote_set - local_set):
         issues.append({
             "severity": INFO,
             "section": "models",
-            "message": f"Model '{model_id}' appears in /v1/models but is not in local rules. Consider adding it.",
+            "message": f"Model '{model_id}' appears in /v1/models for this API key but is not in local rules. Consider adding it.",
         })
 
     return issues, remote_ids
@@ -237,8 +238,8 @@ def run_api_check(
 
 
 def has_blocking_issue(issues: List[Dict[str, str]], fail_on: str = WARNING) -> bool:
-    threshold = _SEVERITY_ORDER.get(fail_on, _SEVERITY_ORDER[WARNING])
-    return any(_SEVERITY_ORDER.get(i["severity"], 9) <= threshold for i in issues)
+    threshold = _SEVERITY_ORDER.get(fail_on.upper(), _SEVERITY_ORDER[WARNING])
+    return any(_SEVERITY_ORDER.get(i["severity"].upper(), 9) <= threshold for i in issues)
 
 
 def format_text(issues: List[Dict[str, str]]) -> str:
