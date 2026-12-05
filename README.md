@@ -2,6 +2,19 @@
 
 [English](README_EN.md)
 
+<!-- techdou-show:begin -->
+
+![Agnes AI Generation — 生成文本、图片和视频](.github/readme/techdou-show.webp)
+
+用 Agnes AI 生成文本和图片、编辑已有图片，还可以通过异步任务提交视频生成请求。
+
+**可以这样问**
+
+> 用 Agnes Image 给这份课程讲义画一张配图，场景是学生在教室里调试小机器人。
+
+<!-- techdou-show:end -->
+
+
 用于 Agent Skills 的 Agnes AI 生成技能，封装 Agnes 官方文本、图片、视频 API。采用标准 `SKILL.md` 结构，可安装到 Codex、Claude Code、OpenClaw、Cursor、Windsurf 等支持 Agent Skills 的客户端。安装后，AI 可直接调用 Agnes 模型完成文本生成、文生图、图生图、文生视频、参考图视频、关键帧动画等操作。
 
 官网与 API 平台：[https://platform.agnes-ai.com/](https://platform.agnes-ai.com/)

@@ -2,6 +2,19 @@
 
 [中文](README.md)
 
+<!-- techdou-show:begin -->
+
+![Agnes AI Generation README cover](.github/readme/techdou-show.webp)
+
+Use Agnes AI to generate text and images, edit existing images, and submit asynchronous video generation jobs.
+
+**Try asking**
+
+> Use Agnes Image to illustrate these course notes with a scene of students debugging a small robot in a classroom.
+
+<!-- techdou-show:end -->
+
+
 Agnes AI Generation Skill is a standard Agent Skills package for calling Agnes AI text, image, and video generation APIs. It can be installed into Codex, Claude Code, OpenClaw, Cursor, Windsurf, and other clients that support Agent Skills. After installation, AI agents can use Agnes models for text generation, text-to-image, image-to-image, text-to-video, reference-image video, and keyframe animation workflows.
 
 Official platform: [https://platform.agnes-ai.com/](https://platform.agnes-ai.com/)
